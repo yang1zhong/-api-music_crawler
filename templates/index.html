@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>音乐下载工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, "Microsoft YaHei";
+        }
+        body {
+            background: #ffffff;
+            padding: 40px;
+        }
+        .box {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #f4f9ff;
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            margin-bottom: 16px;
+            font-size: 18px;
+            color: #222;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-size: 15px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .log-area {
+            background: white;
+            height: 260px;
+            border-radius: 10px;
+            padding: 14px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.6;
+            border: 1px solid #eee;
+        }
+        .path {
+            font-size: 15px;
+            color: #007bff;
+            font-weight: bold;
+        }
+        .author {
+            font-size: 16px;
+            color: #222;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <!-- 1. 输入歌曲歌手 -->
+        <div class="card">
+            <h2>🎵 输入歌曲信息</h2>
+            <input id="song" placeholder="请输入歌曲名称">
+            <input id="singer" placeholder="请输入歌手姓名">
+            <button onclick="startDownload()">开始获取歌曲</button>
+        </div>
+
+        <!-- 2. 下载日志 -->
+        <div class="card">
+            <h2>📄 下载实时进度</h2>
+            <div class="log-area" id="log"></div>
+        </div>
+
+        <!-- 3. 保存位置 -->
+        <div class="card">
+            <h2>📂 文件保存目录</h2>
+            <div class="path" id="saveDir">加载中...</div>
+        </div>
+
+        <!-- 4. 创作者 -->
+        <div class="card">
+            <h2>👑 创作者</h2>
+            <div class="author">逆天工程师</div>
+        </div>
+    </div>
+
+    <script>
+        function startDownload() {
+            let song = document.getElementById('song').value.trim()
+            let singer = document.getElementById('singer').value.trim()
+            
+            if (!song || !singer) {
+                alert('请输入歌曲名和歌手名！')
+                return
+            }
+
+            fetch('/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ song, singer })
+            }).then(res => res.json()).then(data => {
+                if (data.ok) {
+                    alert(data.msg)
+                } else {
+                    alert(data.msg)
+                }
+            }).catch(err => {
+                alert('请求出错：' + err)
+            })
+        }
+
+        // 实时刷新日志
+        setInterval(() => {
+            fetch('/status')
+                .then(res => {
+                    if (!res.ok) throw new Error('接口错误')
+                    return res.json()
+                })
+                .then(data => {
+                    document.getElementById('log').innerText = data.logs.join('\n')
+                    document.getElementById('saveDir').innerText = data.save_dir
+                })
+                .catch(err => {
+                    console.error('获取状态失败:', err)
+                })
+        }, 600);
+    </script>
+</body>
+</html>
